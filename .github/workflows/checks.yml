@@ -19,7 +19,7 @@ concurrency:
 jobs:
   core:
     name: Core tests
-    runs-on: macos-26
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -27,7 +27,7 @@ jobs:
 
   tiles:
     name: Compile and draw the tiles
-    runs-on: macos-26
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5

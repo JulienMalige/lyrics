@@ -24,6 +24,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+      - run: node scripts/check-intents.mjs
       - run: ./scripts/test.sh
         env:
           PICTURES_DIR: ${{ runner.temp }}/tiles

@@ -80,7 +80,9 @@ gh workflow run ios.yml --repo JulienMalige/lyrics                    # to TestF
 gh workflow run ios.yml --repo JulienMalige/lyrics -f upload=false    # test, sign and export, no upload
 ```
 
-It runs the core tests (`scripts/test.sh`), generates the project with XcodeGen, archives, signs and uploads. The build number is the run number. A commit message with `[test only]` tests and compiles without uploading. Then, from a machine with the App Store Connect key, `node scripts/testflight.mjs <build>` waits for Apple to process the build and gives it the top section of `CHANGELOG.md` as its "What to Test" note.
+It runs the core tests (`scripts/test.sh`), generates the project with XcodeGen, archives, signs and uploads. The build number is the run number. A commit message with `[test only]` tests and compiles without uploading. Then, from a machine with the App Store Connect key, `node scripts/testflight.mjs <build>` waits for Apple to process the build and gives it the top section of `CHANGELOG.md` as its "What to Test" note. If Apple refuses the build it says why: the upload succeeds all the same, and otherwise only an e-mail tells. One such reason is checked before each build (`scripts/check-intents.mjs`: no App Intent text may contain "apple").
+
+From April 2027 Apple takes only builds made with Xcode 27 (the iOS 27 SDK); these use Xcode 26.6.
 
 GitHub is sometimes short of Apple-silicon Macs and drops a job after 15 minutes in the queue ("not acquired by Runner"). Its Intel Macs have the same Xcode; this moves the builds there, and deleting the variable moves them back:
 

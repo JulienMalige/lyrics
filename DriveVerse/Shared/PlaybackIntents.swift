@@ -11,9 +11,12 @@ enum PlaybackCommand {
 /// Play and pause are two intents rather than a toggle: a tap does what the
 /// button showed, even if the widget was behind. ▶ on a widget that missed a
 /// song change leaves the music playing and brings the lyrics back in step.
+///
+/// No text here may name the Music app in full: Apple refuses a build whose
+/// intents say "apple" (scripts/check-intents.mjs).
 struct PlayMusicIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play"
-    static let description = IntentDescription("Plays Apple Music and shows its lyrics.")
+    static let description = IntentDescription("Plays the music and shows its lyrics.")
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
@@ -26,7 +29,7 @@ struct PlayMusicIntent: AudioPlaybackIntent {
 
 struct PauseMusicIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Pause"
-    static let description = IntentDescription("Pauses Apple Music.")
+    static let description = IntentDescription("Pauses the music.")
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
@@ -39,7 +42,7 @@ struct PauseMusicIntent: AudioPlaybackIntent {
 
 struct NextTrackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Next Song"
-    static let description = IntentDescription("Skips to the next song in Apple Music.")
+    static let description = IntentDescription("Skips to the next song.")
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {

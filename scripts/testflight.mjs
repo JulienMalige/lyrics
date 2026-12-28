@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * After the CI upload: waits for Apple to process the build, then gives it the top section of CHANGELOG.md as its
- * TestFlight "What to Test" note. The "Internal" group has every build, so no group is touched. Run on the VPS (no
- * macOS minutes spent waiting):
+ * TestFlight "What to Test" note. A build Apple refuses never shows up, though its upload succeeded: this says why (else
+ * only an e-mail does). The "Internal" group has every build, so no group is touched. Run on the VPS (no macOS minutes
+ * spent waiting):
  *
  *   node scripts/testflight.mjs <build number>
  */
@@ -24,25 +25,50 @@ function note () {
   return (end === -1 ? rest : rest.slice(0, end)).join('\n').trim().slice(0, 4000)
 }
 
+const pause = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000))
+
+/** The API answers 401 now and then to a good token (2026-12-28, 22 minutes into a wait): ask again before giving up. */
+async function get (path) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await asc(path)
+    } catch (err) {
+      if (attempt === 4) throw err
+      await pause(5 * attempt)
+    }
+  }
+}
+
 /** Looked up by bundle id: the filter also matches longer identifiers, hence the second look. */
 async function appId () {
-  const { data } = await asc(`/v1/apps?filter[bundleId]=${BUNDLE_ID}`)
+  const { data } = await get(`/v1/apps?filter[bundleId]=${BUNDLE_ID}`)
   const app = data.find((a) => a.attributes.bundleId === BUNDLE_ID)
   if (!app) throw new Error(`no app record for ${BUNDLE_ID} in App Store Connect yet`)
   return app.id
+}
+
+/** What Apple found wrong with an upload, if it refused it. */
+async function refusal (app, version) {
+  const { data } = await get(`/v1/apps/${app}/buildUploads?filter[cfBundleVersion]=${version}&limit=10`)
+  const upload = data.find((u) => u.attributes.cfBundleVersion === String(version))
+  if (upload?.attributes.state?.state !== 'FAILED') return null
+  return upload.attributes.state.errors.map((e) => `  ${e.code}: ${e.description}`).join('\n')
 }
 
 async function waitForBuild (version, minutes = 30) {
   const app = await appId()
   const deadline = Date.now() + minutes * 60e3
   while (Date.now() < deadline) {
-    const { data } = await asc(`/v1/builds?filter[app]=${app}&sort=-uploadedDate&limit=20`)
+    const { data } = await get(`/v1/builds?filter[app]=${app}&sort=-uploadedDate&limit=20`)
     const build = data.find((b) => b.attributes.version === String(version))
     const state = build?.attributes.processingState
     if (state === 'VALID') return build
-    if (state === 'FAILED' || state === 'INVALID') throw new Error(`build ${version}: ${state}`)
-    console.log(`build ${version}: ${state ?? 'not uploaded yet'}`)
-    await new Promise((resolve) => setTimeout(resolve, 30000))
+    const refused = await refusal(app, version)
+    if (refused !== null || state === 'FAILED' || state === 'INVALID') {
+      throw new Error(`Apple refused build ${version}:\n${refused ?? `  ${state}`}`)
+    }
+    console.log(`build ${version}: ${state ?? 'not in TestFlight yet'}`)
+    await pause(30)
   }
   throw new Error(`build ${version} was not processed within ${minutes} minutes`)
 }

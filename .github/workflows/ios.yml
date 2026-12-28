@@ -76,6 +76,10 @@ jobs:
           done
           echo "signed=$signed" >> "$GITHUB_OUTPUT"
 
+      # Apple says so only after the upload, by e-mail.
+      - name: Words Apple refuses
+        run: node scripts/check-intents.mjs
+
       - name: Toolchain
         run: |
           sw_vers

@@ -89,7 +89,8 @@ gh variable delete MACOS_RUNNER --repo JulienMalige/lyrics
 | Item | Value |
 |---|---|
 | Bundle ids | `com.julienmalige.lyrics` (`FH6YP2Q8X6`) and `com.julienmalige.lyrics.widgets` (`JTHKQXB4BG`), registered by API on 2026-12-28 with the App Groups capability |
-| Profiles | "Lyrics iOS App Store" and "Lyrics Widgets iOS App Store", until 2027-09-14, on the team's distribution certificate |
+| App Group | `group.com.julienmalige.lyrics`, on both App IDs since 2026-12-28 (what the app shares with its widget) |
+| Profiles | "Lyrics iOS App Store 2" and "Lyrics Widgets iOS App Store 2" (the number goes up at each renewal), until 2027-09-14, on the team's distribution certificate |
 
 The app record in App Store Connect and an App Group can only be made by hand: Apple's API has no call for either. After any change to the two App IDs their profiles turn invalid: `node scripts/apple-setup.mjs --renew` makes them again, then the two profile secrets are set from the new files:
 
@@ -100,7 +101,7 @@ gh secret set DIST_WIDGETS_PROFILE_BASE64 --repo JulienMalige/lyrics < ~/.config
 
 Repository secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_TEAM_ID`, `ASC_KEY_P8`, `DIST_P12_BASE64`, `DIST_P12_PASSWORD` (the team's, shared with the other apps), `DIST_PROFILE_BASE64`, `DIST_WIDGETS_PROFILE_BASE64`. Nothing secret is ever committed.
 
-On a Mac: `cp DriveVerse/Resources/Secrets.example.plist DriveVerse/Resources/Secrets.plist` (the Spotify client id, needed only for Spotify), `cp Config/Local.example.xcconfig Config/Local.xcconfig` with your own team and prefix, `./scripts/generate.sh` (needs `brew install xcodegen`), then open `DriveVerse.xcodeproj`.
+On a Mac: `cp DriveVerse/Resources/Secrets.example.plist DriveVerse/Resources/Secrets.plist` (the Spotify client id, needed only for Spotify), `cp Config/Local.example.xcconfig Config/Local.xcconfig` with your own team and prefix, `./scripts/generate.sh` (it fetches XcodeGen if there is none), then open `DriveVerse.xcodeproj`.
 
 ## First-launch permissions
 

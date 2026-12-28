@@ -1,7 +1,7 @@
 // swift-tools-version:6.0
 // Development harness only.
 //
-// The shipping product is DriveVerse.xcodeproj (generated from project.yml via
+// The shipping product is the app in project.yml (its Xcode project is made by
 // XcodeGen). This package exists so the platform-independent core logic and its
 // test suite can be built and run with `swift test` on macOS — including on a
 // machine that has only the Command Line Tools (see scripts/test.sh).

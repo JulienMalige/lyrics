@@ -1,25 +1,25 @@
 <p align="center">
-  <img src="assets/app-icon-rounded.png" alt="DriveVerse app icon" width="112">
+  <img src="assets/app-icon-rounded.png" alt="App icon" width="112">
 </p>
 
-<h1 align="center">DriveVerse</h1>
+<h1 align="center">Lyrics</h1>
 
 <p align="center">
-  <a href="https://github.com/praveetgupta/driveverse/actions/workflows/ci.yml"><img src="https://github.com/praveetgupta/driveverse/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/JulienMalige/lyrics/actions/workflows/ios.yml"><img src="https://github.com/JulienMalige/lyrics/actions/workflows/ios.yml/badge.svg" alt="iOS app"></a>
 </p>
 
-<p align="center"><strong>Live, time-synced song lyrics on your car's CarPlay screen — for whatever you're already playing in Apple Music or Spotify.</strong></p>
+<p align="center"><strong>Time-synced lyrics of the song playing in Apple Music, on the CarPlay screen, the Lock Screen and the Dynamic Island.</strong></p>
+
+This is a personal build of **[DriveVerse](https://github.com/praveetgupta/driveverse)** by Praveet Gupta (MIT license), started from its commit `f79fffd` of 30 November 2026 with its whole history. All the hard parts are DriveVerse's; what this repository adds is under [What is different here](#what-is-different-here). The app still carries DriveVerse's name and icon.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="DriveVerse showing synced lyrics advancing on the iPhone lock screen" width="300">
+  <img src="assets/demo.gif" alt="Synced lyrics advancing on the iPhone lock screen" width="300">
 </p>
 
-<p align="center"><em>Lyrics advancing live on the lock screen. The same Live Activity mirrors onto CarPlay on iOS 26. (<a href="assets/demo.mp4">watch the clip</a>)</em></p>
-
 <p align="center">
-  <img src="assets/screenshots/home.png" alt="DriveVerse home: now playing with the current lyric" width="200">
+  <img src="assets/screenshots/home.png" alt="Home: now playing with the current lyric" width="200">
   <img src="assets/screenshots/lyrics.png" alt="Full-screen synced lyrics" width="200">
-  <img src="assets/screenshots/settings.png" alt="DriveVerse settings" width="200">
+  <img src="assets/screenshots/settings.png" alt="Settings" width="200">
 </p>
 
 DriveVerse watches whatever song is playing, finds the synced lyrics for it, and shows the current line (plus the one coming up) right on your CarPlay display, lock screen, and Dynamic Island. You keep using Apple Music or Spotify exactly like you always do. DriveVerse just rides along and puts the words on screen.
@@ -28,7 +28,7 @@ It doesn't play any music of its own, it isn't a full CarPlay app, and it never 
 
 Oh, and if you listen to Hindi, Punjabi, Russian, Japanese, or anything else that isn't written in the Latin alphabet, DriveVerse romanizes the lyrics so you can actually read along in English letters.
 
-> **A note on lyrics and copyright.** Lyrics come from [LRCLIB](https://lrclib.net), a free community lyrics database. That's fine for a personal app you build and run yourself, which is exactly what this is. It is *not* okay for the App Store without a proper licensed lyrics provider, so please don't ship it there. Lyrics are cached only on your device, for 30 days at most.
+> **Lyrics and copyright.** The lyrics come from [LRCLIB](https://lrclib.net), a free community database. That is fine for a personal app and *not* for the App Store without a licensed lyrics provider, so this app goes to TestFlight only and will never be submitted to the store. Lyrics are cached on the device alone, for 30 days at most.
 
 ---
 
@@ -60,61 +60,45 @@ A few details worth knowing:
 - **Staying in sync:** between updates, the app estimates the current playback position and finds the matching lyric line. If you skip or seek, it notices and snaps to the right line.
 - **CarPlay:** iOS 26 automatically mirrors the lock-screen Live Activity onto the car screen. There's no CarPlay entitlement and no CPTemplate code here — the Live Activity *is* the CarPlay experience.
 
-## Requirements
+## What is different here
 
-- An iPhone running **iOS 26** (Apple Music detection and Live Activities need real hardware — the Simulator can't do it).
-- **Xcode 26** to build it.
-- A free or paid Apple Developer account to sign the app onto your phone.
-- A **Spotify** account only if you want Spotify support (Apple Music works without it).
+- The bundle ids are `com.julienmalige.lyrics` and `com.julienmalige.lyrics.widgets`, and the version starts again at 1.0.
+- There is no Mac: GitHub Actions makes the Xcode project, tests, signs and uploads the app (next section). The project and the two `Info.plist` files are generated from `project.yml`, so they are no longer in the repository.
+- A privacy manifest, which App Store Connect asks for.
 
-## Setup
+Upstream is the git remote `upstream` (pushing to it is disabled); its later changes can be merged from there. The folders keep DriveVerse's names to make that easy. `Claude.md` is DriveVerse's original build specification, kept for reference (the code's comments cite its sections).
 
-### 1. Get the code and open it
+## Build and release
 
-```bash
-git clone https://github.com/praveetgupta/driveverse.git
-cd driveverse
+`.github/workflows/ios.yml` runs on a GitHub macOS runner when the app, its widgets, its tests or the project change on `main`, or by hand:
+
+```sh
+gh workflow run ios.yml --repo JulienMalige/lyrics                    # to TestFlight
+gh workflow run ios.yml --repo JulienMalige/lyrics -f upload=false    # test, sign and export, no upload
 ```
 
-The Xcode project is checked in, so you can open `DriveVerse.xcodeproj` directly. (If you ever change which files exist, regenerate it with `./scripts/generate.sh`, which needs `brew install xcodegen`.)
+It runs the core tests (`scripts/test.sh`), generates the project with XcodeGen, archives, signs and uploads. The build number is the run number. A commit message with `[test only]` tests and compiles without uploading. Then, from a machine with the App Store Connect key, `node scripts/testflight.mjs <build>` waits for Apple to process the build and gives it the top section of `CHANGELOG.md` as its "What to Test" note.
 
-### 2. Add your Spotify Client ID
+| Item | Value |
+|---|---|
+| Bundle ids | `com.julienmalige.lyrics` (`FH6YP2Q8X6`) and `com.julienmalige.lyrics.widgets` (`JTHKQXB4BG`), registered by API on 2026-12-28 with the App Groups capability |
+| Profiles | "Lyrics iOS App Store" and "Lyrics Widgets iOS App Store", until 2027-09-14, on the team's distribution certificate |
 
-Even if you don't use Spotify, you need this file to exist or the build won't compile:
+The app record in App Store Connect and an App Group can only be made by hand: Apple's API has no call for either. After any change to the two App IDs their profiles turn invalid: `node scripts/apple-setup.mjs --renew` makes them again, then the two profile secrets are set from the new files:
 
-```bash
-cp DriveVerse/Resources/Secrets.example.plist DriveVerse/Resources/Secrets.plist
+```sh
+gh secret set DIST_PROFILE_BASE64 --repo JulienMalige/lyrics < ~/.config/lyrics/app.profile.b64
+gh secret set DIST_WIDGETS_PROFILE_BASE64 --repo JulienMalige/lyrics < ~/.config/lyrics/widgets.profile.b64
 ```
 
-If you *do* want Spotify:
+Repository secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_TEAM_ID`, `ASC_KEY_P8`, `DIST_P12_BASE64`, `DIST_P12_PASSWORD` (the team's, shared with the other apps), `DIST_PROFILE_BASE64`, `DIST_WIDGETS_PROFILE_BASE64`. Nothing secret is ever committed.
 
-1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and create an app.
-2. Add `driveverse://callback` as a **Redirect URI**.
-3. Copy the **Client ID** (there's no client secret — this uses PKCE) into `Secrets.plist`.
+On a Mac: `cp DriveVerse/Resources/Secrets.example.plist DriveVerse/Resources/Secrets.plist` (the Spotify client id, needed only for Spotify), `cp Config/Local.example.xcconfig Config/Local.xcconfig` with your own team and prefix, `./scripts/generate.sh` (needs `brew install xcodegen`), then open `DriveVerse.xcodeproj`.
 
-`Secrets.plist` is gitignored, so your ID never gets committed. Keep it that way.
-
-### 3. Sign and run
-
-Copy the example local config and fill in your own values:
-
-```bash
-cp Config/Local.example.xcconfig Config/Local.xcconfig
-```
-
-Then edit `Config/Local.xcconfig` and set:
-
-- `DEVELOPMENT_TEAM` — your Apple Developer team ID (Xcode → Settings → Accounts, or developer.apple.com → Membership details).
-- `BUNDLE_ID_PREFIX` — your own prefix, e.g. `com.yourname`.
-
-**You'll need your own bundle identifier.** Bundle IDs are globally unique, and the one in this repo is already registered, so signing will fail with "cannot be registered to your development team" until you change it. The prefix you set is used for both the app and the widget (which must stay a child of the app ID).
-
-`Local.xcconfig` is gitignored — no project edits and no regeneration needed. Plug in your iPhone, pick the **DriveVerse** scheme, and hit Run.
-
-### 4. First-launch permissions
+## First-launch permissions
 
 - **Media & Apple Music** — needed to see what Apple Music is playing.
-- **Live Activities** — turn on **More Frequent Updates** under Settings → DriveVerse → Live Activities, or the lyrics stop updating after about 30 seconds in the background.
+- **Live Activities** — turn on **More Frequent Updates** under Settings → Apps → DriveVerse → Live Activities, or the lyrics stop updating after about 30 seconds in the background.
 - **Location (While Using)** — asked the first time you turn on Drive Mode. It's how the app stays awake in the background (explained below). Say yes to the "Always" upgrade later only if you want the hands-free CarPlay automation.
 
 ## Using it in the car
@@ -154,7 +138,7 @@ Everything stays on your phone. There's no backend, no account, and no analytics
 
 ## Running the tests
 
-There's a full unit test suite (Swift Testing). In Xcode, press **Cmd-U**. From the command line:
+There's a full unit test suite (Swift Testing). The workflow runs it before every build; on a Mac, **Cmd-U** in Xcode or:
 
 ```bash
 ./scripts/test.sh
@@ -192,9 +176,10 @@ DriveVerse/
 │   ├── LyricsView/ The full-screen synced lyrics view
 │   ├── Settings/   Settings and the Drive Mode guide
 │   └── Shared/     The Night Drive palette and shared view bits
-└── Resources/      Assets, Info.plist, Secrets files
+└── Resources/      Assets, privacy manifest, Secrets files
 DriveVerseWidgets/  Live Activity + Dynamic Island UI
 DriveVerseTests/    The test suite
+scripts/            App Store Connect by API, TestFlight notes, tests, project generation
 ```
 
 The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). `Package.swift` is a helper so the core logic can be tested on a Mac without a device.
@@ -205,4 +190,4 @@ Swift, SwiftUI, ActivityKit, WidgetKit, MediaPlayer, and Core Location. No third
 
 ## License
 
-The code is released under the [MIT License](LICENSE) — use it, fork it, learn from it. Note that this applies to the app's own code only, not to any song lyrics, which belong to their respective owners and are fetched from LRCLIB for personal use.
+DriveVerse and this build of it are released under the [MIT License](LICENSE), © Praveet Gupta for DriveVerse. Note that this applies to the app's own code only, not to any song lyrics, which belong to their respective owners and are fetched from LRCLIB for personal use.

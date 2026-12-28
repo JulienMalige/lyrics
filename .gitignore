@@ -19,3 +19,17 @@ DriveVerse/Resources/Secrets.plist
 
 # Raw screen recording (kept local, not committed)
 demo-raw.mp4
+
+# Made by XcodeGen from project.yml (on the runner, or scripts/generate.sh on a Mac)
+DriveVerse.xcodeproj/
+DriveVerse/Resources/Info.plist
+DriveVerseWidgets/Info.plist
+
+# Apple signing material never enters the repository (it lives in ~/.config/ and in the GitHub secrets)
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+*.key
+*.b64
+.env

@@ -34,7 +34,9 @@ concurrency:
 jobs:
   build:
     name: Test, build and upload
-    runs-on: macos-26
+    # The repository variable moves the build to GitHub's Intel Macs (macos-26-intel, same Xcode) when it is short of
+    # Apple-silicon ones: it drops a job that waited 15 minutes for one (2026-12-28).
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 30
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

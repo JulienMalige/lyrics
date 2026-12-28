@@ -27,14 +27,15 @@ struct LyricsSnapshot: Codable, Equatable {
 /// One thing for the widget to show, from `date` until the next moment.
 struct LyricsMoment: Equatable {
     var date: Date
-    var title: String
-    var artist: String
+    /// Whose song this is, when the words do not say it: empty while a line is
+    /// sung, which leaves them the room.
+    var header: String
     var current: String
     var next: String
     var isPlaying: Bool
 
     static func waiting(at date: Date) -> LyricsMoment {
-        LyricsMoment(date: date, title: "", artist: "", current: "♪ Waiting for music…", next: "", isPlaying: false)
+        LyricsMoment(date: date, header: "", current: "♪ Waiting for music…", next: "", isPlaying: false)
     }
 }
 
@@ -51,8 +52,13 @@ enum LyricsTimeline {
                 atMs: positionMs, lines: snapshot.lines,
                 durationMs: state.durationMs, isPlaying: state.isPlaying
             )
+            var header = ""
+            if position.currentLine == nil {
+                header = snapshot.note == nil ? state.artist
+                    : [state.title, state.artist].filter { !$0.isEmpty }.joined(separator: " — ")
+            }
             return LyricsMoment(
-                date: date, title: state.title, artist: state.artist,
+                date: date, header: header,
                 current: position.currentLine ?? snapshot.note ?? "♪ \(state.title)",
                 next: position.nextLine ?? "",
                 isPlaying: state.isPlaying

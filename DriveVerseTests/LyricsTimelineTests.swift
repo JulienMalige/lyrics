@@ -23,6 +23,7 @@ import Testing
         #expect(moments.map(\.current) == ["♪ Song", "one", "two", "three", "♪ Waiting for music…"])
         #expect(moments.map { $0.date.timeIntervalSince(t0) } == [0, 10, 14, 20.5, 30])
         #expect(moments.map(\.next) == ["one", "two", "three", "", ""])
+        #expect(moments.map(\.header) == ["Artist", "", "", "", ""], "the title is in the first moment, the words need the rest")
         #expect(moments.map(\.isPlaying) == [true, true, true, true, false])
     }
 
@@ -54,7 +55,7 @@ import Testing
         let snapshot = LyricsSnapshot(state: state(positionMs: 0), note: "No lyrics for this song")
         let moments = LyricsTimeline.moments(for: snapshot, from: t0)
         #expect(moments.map(\.current) == ["No lyrics for this song", "♪ Waiting for music…"])
-        #expect(moments.first?.title == "Song")
+        #expect(moments.first?.header == "Song — Artist")
     }
 
     @Test func nothingPlayingWaits() {

@@ -44,7 +44,7 @@ struct LyricsProvider: TimelineProvider {
 
     /// Lines written for DriveVerse's demo mode, not a real song.
     private static let sample = LyricsMoment(
-        date: Date(), title: "Neon Mile", artist: "Demo",
+        date: Date(), header: "",
         current: "Streetlights blur to ribbons on the glass",
         next: "Radio low, the city sliding past", isPlaying: true
     )

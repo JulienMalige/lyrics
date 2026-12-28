@@ -1,4 +1,3 @@
-#if os(iOS)
 import AppIntents
 
 enum PlaybackCommand {
@@ -18,7 +17,7 @@ struct PlayMusicIntent: AudioPlaybackIntent {
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
-#if !LYRICS_WIDGETS
+#if os(iOS) && !LYRICS_WIDGETS
         await AppModel.shared.control(.play)
 #endif
         return .result()
@@ -31,7 +30,7 @@ struct PauseMusicIntent: AudioPlaybackIntent {
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
-#if !LYRICS_WIDGETS
+#if os(iOS) && !LYRICS_WIDGETS
         await AppModel.shared.control(.pause)
 #endif
         return .result()
@@ -44,10 +43,9 @@ struct NextTrackIntent: AudioPlaybackIntent {
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
-#if !LYRICS_WIDGETS
+#if os(iOS) && !LYRICS_WIDGETS
         await AppModel.shared.control(.next)
 #endif
         return .result()
     }
 }
-#endif

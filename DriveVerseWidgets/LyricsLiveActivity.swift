@@ -73,7 +73,7 @@ struct LockScreenLyricsView: View {
     var body: some View {
         Group {
             if family == .small {
-                ActivitySmallTile(state: context.state)
+                ActivitySmallTile(current: context.state.currentLine, next: context.state.nextLine)
             } else {
                 ActivityMediumTile(state: context.state)
             }

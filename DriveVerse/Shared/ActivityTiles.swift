@@ -1,36 +1,29 @@
-#if os(iOS)
 import SwiftUI
 
 // The Live Activity's two layouts, from their content alone: the widget
 // extension puts them in the activity, the checks workflow draws them.
 
 /// CarPlay Dashboard (240×78, 240×100 or 170×78 pt, says Apple) and the Watch's
-/// Smart Stack: no room for meta chrome — the lyric IS the content. Two rows,
-/// high contrast. No progress bar: an observer app can't seek, so it would
-/// never be interactive and only steals space from the lyric.
+/// Smart Stack: no room for meta chrome — the lyric IS the content, high
+/// contrast. No progress bar: an observer app can't seek, so it would never be
+/// interactive and only steals space from the lyric.
 struct ActivitySmallTile: View {
-    let state: LyricsAttributes.ContentState
+    let current: String
+    let next: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(state.currentLine)
-                .font(.title3.bold())
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-                .contentTransition(.opacity)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            Text(state.nextLine)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .id(state.nextLine)
-                .transition(.push(from: .bottom))
-        }
+        FittedLyrics(
+            current: current, next: next,
+            sizes: [25, 22, 19, 17, 15, 13], comfortable: 17,
+            narrowest: 150 // the smallest of the three, less the padding
+        )
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .animation(.smooth(duration: 0.5), value: state)
+        .animation(.smooth(duration: 0.5), value: current)
     }
 }
+
+#if os(iOS)
 
 /// The Lock Screen: a small meta row, two text rows and the song's progress.
 struct ActivityMediumTile: View {

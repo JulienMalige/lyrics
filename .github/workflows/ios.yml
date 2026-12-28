@@ -45,6 +45,7 @@ jobs:
       BUILD_NUMBER: ${{ github.run_number }}
       BUNDLE_ID: com.julienmalige.lyrics
       WIDGETS_BUNDLE_ID: com.julienmalige.lyrics.widgets
+      APP_GROUP: group.com.julienmalige.lyrics
       UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.upload }}
     steps:
       - uses: actions/checkout@v5
@@ -181,6 +182,13 @@ jobs:
           appex="$(ls -d "$app"/PlugIns/*.appex)"
           for bundle in "$app" "$appex"; do
             echo "$(read_key "$bundle" CFBundleIdentifier) $(read_key "$bundle" CFBundleShortVersionString) ($(read_key "$bundle" CFBundleVersion))"
+            # Without the group nothing fails: the widget just waits for music for ever.
+            codesign -d --entitlements - --xml "$bundle" > "$RUNNER_TEMP/entitlements.plist" 2> /dev/null
+            if ! grep -q "<string>$APP_GROUP</string>" "$RUNNER_TEMP/entitlements.plist"; then
+              echo "::error::$(basename "$bundle") is signed without the App Group"
+              exit 1
+            fi
+            echo "  in $APP_GROUP"
           done
           test "$(read_key "$app" CFBundleIdentifier)" = "$BUNDLE_ID"
           test "$(read_key "$appex" CFBundleIdentifier)" = "$WIDGETS_BUNDLE_ID"

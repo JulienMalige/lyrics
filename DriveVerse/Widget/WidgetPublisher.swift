@@ -12,7 +12,7 @@ import WidgetKit
 /// one without and one with. WidgetKit's daily budget is a few dozen.
 @MainActor
 final class WidgetPublisher {
-    static let lyricsGrace: TimeInterval = 1.5
+    nonisolated static let lyricsGrace: TimeInterval = 1.5
 
     private let grace: TimeInterval
     private let send: (LyricsSnapshot) -> Void

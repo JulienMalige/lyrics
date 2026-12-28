@@ -1,6 +1,6 @@
 import Foundation
 
-struct LRCLine: Equatable, Hashable {
+struct LRCLine: Codable, Equatable, Hashable {
     let timeMs: Int
     let text: String
 }

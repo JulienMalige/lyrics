@@ -67,6 +67,7 @@ final class AppModel: ObservableObject {
 #if os(iOS)
     private let appleSource: AppleMusicSource
     private let liveActivity = LiveActivityController()
+    private let widget = WidgetPublisher()
     private let backgroundKeeper = BackgroundKeeper()
 #endif
     private let coordinator: NowPlayingCoordinator
@@ -196,6 +197,27 @@ final class AppModel: ObservableObject {
     // MARK: Actions
 
 #if os(iOS)
+    /// For Settings: when the widget was last given an update, and when it
+    /// last drew one.
+    var widgetTimes: (sent: Date?, drawn: Date?) {
+        (widget.lastSent, SnapshotStore().lastDrawn())
+    }
+
+    /// The dashboard widget's buttons (PlaybackIntents). WidgetKit reloads the
+    /// widget as soon as the intent returns, so this returns once the new state
+    /// is written for it: with the next song's lyrics if they come within two
+    /// seconds, else with its title (they follow, if the app stays awake).
+    func control(_ command: PlaybackCommand) async {
+        start()
+        await appleSource.perform(command)
+        let deadline = Date().addingTimeInterval(2)
+        repeat {
+            try? await Task.sleep(for: .milliseconds(100))
+        } while lyricsState == .loading && Date() < deadline
+        syncWidget()
+        widget.flush()
+    }
+
     func connectSpotify() async {
         do {
             try await spotifyAuth.connect()
@@ -293,9 +315,34 @@ final class AppModel: ObservableObject {
         var hasSyncedLyrics = false
         if case .synced = lyricsState { hasSyncedLyrics = true }
         liveActivity.sync(state: nowPlaying, position: position, hasSyncedLyrics: hasSyncedLyrics)
+        syncWidget()
         updateKeepAlive()
 #endif
     }
+
+#if os(iOS)
+    /// Same idea for the dashboard widget: called on every tick, it only
+    /// reloads when the anchor moves (a new song, a pause, a seek) or when the
+    /// lyrics arrive.
+    private func syncWidget() {
+        guard started else { return }
+        var lines: [LRCLine] = []
+        var note: String?
+        switch lyricsState {
+        case .synced(let synced): lines = synced
+        case .idle: break
+        case .loading: note = "Finding lyrics…"
+        case .plain: note = "No timed lyrics for this song"
+        case .instrumental: note = "♪ Instrumental"
+        case .notFound: note = "No lyrics for this song"
+        case .failed: note = "Couldn't load the lyrics"
+        }
+        widget.publish(
+            LyricsSnapshot(state: syncEngine.anchor, lines: lines, note: note),
+            lyricsLoading: lyricsState == .loading
+        )
+    }
+#endif
 
     /// Deviation from CLAUDE.md §6 (owner's decision): Drive Mode now means
     /// "stay awake until toggled off", not "awake only while an activity is

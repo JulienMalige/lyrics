@@ -10,6 +10,7 @@ private let softViolet = Color(red: 0xA7 / 255, green: 0x8B / 255, blue: 0xFA / 
 struct DriveVerseWidgetsBundle: WidgetBundle {
     var body: some Widget {
         LyricsLiveActivity()
+        LyricsWidget()
     }
 }
 
@@ -72,74 +73,13 @@ struct LockScreenLyricsView: View {
     var body: some View {
         Group {
             if family == .small {
-                smallBody
+                ActivitySmallTile(current: context.state.currentLine, next: context.state.nextLine)
             } else {
-                mediumBody
+                ActivityMediumTile(state: context.state)
             }
         }
         .activityBackgroundTint(Color.black.opacity(0.75))
         .activitySystemActionForegroundColor(.white)
-    }
-
-    /// CarPlay tile / Watch Smart Stack: no room for meta chrome — the
-    /// lyric IS the content. Two rows, high contrast. No progress bar:
-    /// an observer app can't seek, so it would never be interactive and
-    /// only steals space from the lyric.
-    private var smallBody: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(context.state.currentLine)
-                .font(.title3.bold())
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-                .contentTransition(.opacity)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            Text(context.state.nextLine)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .id(context.state.nextLine)
-                .transition(.push(from: .bottom))
-        }
-        .padding(10)
-        .animation(.smooth(duration: 0.5), value: context.state)
-    }
-
-    private var mediumBody: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: context.state.isPlaying ? "music.note" : "pause.fill")
-                    .font(.caption2)
-                Text(context.state.artist.isEmpty
-                     ? context.state.title
-                     : "\(context.state.title) — \(context.state.artist)")
-                    .font(.caption)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                if !context.state.sourceName.isEmpty {
-                    Text(context.state.sourceName)
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(.white.opacity(0.15), in: Capsule())
-                }
-            }
-            .foregroundStyle(.secondary)
-
-            Text(context.state.currentLine)
-                .font(.title2.bold())
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
-
-            Text(context.state.nextLine)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-
-            ProgressView(value: context.state.progress)
-                .tint(.white.opacity(0.85))
-        }
-        .padding(14)
     }
 }
 #endif

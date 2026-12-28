@@ -5,6 +5,9 @@ struct SettingsView: View {
     @AppStorage(AppModel.pollIntervalKey) private var pollInterval: Double = 5
     @State private var cacheCleared = false
     @State private var cacheResetTask: Task<Void, Never>?
+#if os(iOS)
+    @State private var widgetTimes: (sent: Date?, drawn: Date?) = (nil, nil)
+#endif
 
     var body: some View {
         Form {
@@ -73,6 +76,18 @@ struct SettingsView: View {
                 Text("Drive Mode keeps DriveVerse awake in the background using a low-power location session, so lyrics keep updating on CarPlay and the lock screen while you drive. Locations are discarded immediately and never stored. It uses extra battery, so it's opt-in. This approach is fine for a personal sideloaded app but would not pass App Store review.")
             }
 
+#if os(iOS)
+            Section {
+                LabeledContent("Last update sent", value: clock(widgetTimes.sent))
+                LabeledContent("Last update drawn", value: clock(widgetTimes.drawn))
+            } header: {
+                Text("CarPlay widget")
+            } footer: {
+                Text("Add it for your car in iPhone Settings → General → CarPlay → your car → Widgets. In the car it is on the page left of the CarPlay Dashboard (swipe right). Its play, pause and next buttons work on touchscreens. iOS decides when a widget refreshes: if the two times drift apart while you drive, it is holding updates back.")
+            }
+            .onAppear { widgetTimes = model.widgetTimes }
+#endif
+
             Section {
                 LabeledContent("Version") {
                     Text(versionString)
@@ -93,6 +108,12 @@ struct SettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
 #endif
     }
+
+#if os(iOS)
+    private func clock(_ date: Date?) -> String {
+        date?.formatted(date: .omitted, time: .standard) ?? "Not yet"
+    }
+#endif
 
     private var versionString: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"

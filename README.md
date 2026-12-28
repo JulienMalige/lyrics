@@ -24,7 +24,7 @@ This is a personal build of **[DriveVerse](https://github.com/praveetgupta/drive
 
 DriveVerse watches whatever song is playing, finds the synced lyrics for it, and shows the current line (plus the one coming up) right on your CarPlay display, lock screen, and Dynamic Island. You keep using Apple Music or Spotify exactly like you always do. DriveVerse just rides along and puts the words on screen.
 
-It doesn't play any music of its own, it isn't a full CarPlay app, and it never touches your playback. It only reads what's playing and shows the lyrics.
+It doesn't play any music of its own and it isn't a full CarPlay app. It reads what's playing and shows the lyrics; the widget's buttons are the only thing that touches playback.
 
 Oh, and if you listen to Hindi, Punjabi, Russian, Japanese, or anything else that isn't written in the Latin alphabet, DriveVerse romanizes the lyrics so you can actually read along in English letters.
 
@@ -37,6 +37,7 @@ Oh, and if you listen to Hindi, Punjabi, Russian, Japanese, or anything else tha
 - **Reads your current song** from Apple Music (via the local MediaPlayer framework) or Spotify (via the Spotify Web API).
 - **Fetches synced (LRC) lyrics** from LRCLIB and keeps them lined up with the music as it plays.
 - **Shows the current + next line** as a Live Activity — the same tile appears on your **CarPlay** screen, **lock screen**, and **Dynamic Island** on iOS 26.
+- **A CarPlay dashboard widget** (small, also for the Home Screen and StandBy): the current line as large as it fits, the next one when there is room, and play, pause and next buttons for Apple Music.
 - **Romanizes non-English lyrics** into Latin letters on the device (Hindi, Cyrillic, Japanese, Korean, and more).
 - **Keeps working while you drive** through a "Drive Mode" that stops iOS from freezing the app in your pocket.
 - **A full-screen scrolling lyrics view** in the app itself, for passengers or when you're parked.
@@ -58,12 +59,14 @@ A few details worth knowing:
 
 - **Which source wins:** if Apple Music is playing, it's used (it's local and exact). Otherwise a playing Spotify track is used. You can also pin one source in Settings.
 - **Staying in sync:** between updates, the app estimates the current playback position and finds the matching lyric line. If you skip or seek, it notices and snaps to the right line.
-- **CarPlay:** iOS 26 automatically mirrors the lock-screen Live Activity onto the car screen. There's no CarPlay entitlement and no CPTemplate code here — the Live Activity *is* the CarPlay experience.
+- **CarPlay:** iOS 26 automatically mirrors the lock-screen Live Activity onto the car screen. There's no CarPlay entitlement and no CPTemplate code here.
+- **The widget:** a widget can't follow a song by itself, so the app writes the song, its timed lines and the playback position to a file the two share (an App Group), and the widget turns it into one dated entry per line. A song costs one or two of WidgetKit's limited reloads, not one per line. The buttons are `AudioPlaybackIntent`s, which iOS runs in the app.
 
 ## What is different here
 
 - The bundle ids are `com.julienmalige.lyrics` and `com.julienmalige.lyrics.widgets`, and the version starts again at 1.0.
 - There is no Mac: GitHub Actions makes the Xcode project, tests, signs and uploads the app (next section). The project and the two `Info.plist` files are generated from `project.yml`, so they are no longer in the repository.
+- The CarPlay dashboard widget (`DriveVerse/Shared`, `DriveVerse/Widget`, `DriveVerseWidgets/LyricsWidget.swift`).
 - A privacy manifest, which App Store Connect asks for.
 
 Upstream is the git remote `upstream` (pushing to it is disabled); its later changes can be merged from there. The folders keep DriveVerse's names to make that easy. `Claude.md` is DriveVerse's original build specification, kept for reference (the code's comments cite its sections).
@@ -117,6 +120,10 @@ On a Mac: `cp DriveVerse/Resources/Secrets.example.plist DriveVerse/Resources/Se
 2. Open DriveVerse and turn on **Drive Mode**.
 3. When a song with synced lyrics plays, the lyrics tile shows up on the car screen (and your lock screen and Dynamic Island).
 
+### Add the widget to the car
+
+On the iPhone: **Settings → General → CarPlay → your car → Widgets**, and add **Lyrics**. In the car, the widgets are on the page left of the CarPlay Dashboard: swipe right to get there (iOS 26; it is the other side in right-hand-drive cars).
+
 ### Turn it on automatically when you get in
 
 You don't have to open the app every time. DriveVerse includes two Shortcuts actions — **Start Drive Mode** and **Stop Drive Mode** — so your phone can do it for you:
@@ -160,10 +167,10 @@ It covers lyric parsing, title/artist matching, the sync engine, the LRCLIB clie
 
 - Without Drive Mode on, updates stop shortly after the app goes to the background. That's expected — Drive Mode is the fix.
 - Spotify position is polled every few seconds, so a seek in Spotify can take a moment to catch up. Apple Music is instant.
-- DriveVerse can't control playback (it's just watching), so the lyrics view is display-only by design.
+- The full-screen lyrics view is display-only: tapping a line doesn't seek.
 - If a song isn't in LRCLIB, you'll see "No lyrics found." Misses are re-checked the next day; hits are cached.
 - Romanization uses the standard system transliteration, which is very readable but occasionally a little literal.
-- There's no dedicated CarPlay dashboard widget yet — the Live Activity covers the driving experience. It's a possible future addition.
+- The widget's lines come from the app, so it needs Drive Mode to follow the next song by itself. Without it, the widget finishes the current song and then waits; its ▶ button brings it back in step. The buttons do nothing in cars without a touchscreen (CarPlay's rule).
 - The app is dark-only by design — the whole UI is built around the Night Drive palette, so Light Mode isn't offered.
 
 ## How the project is organized
@@ -181,13 +188,15 @@ DriveVerse/
 │   ├── Format/     Small display helpers (e.g. time formatting)
 │   └── KeepAlive/  Drive Mode background location session
 ├── LiveActivity/   The lyrics tile shown on CarPlay / lock screen
+├── Shared/         What the app and the widget extension both use: the song's snapshot and timeline, the tiles, the button intents
+├── Widget/         Decides when the widget needs a new snapshot
 ├── Features/
 │   ├── Home/       The home screen and its cards
 │   ├── LyricsView/ The full-screen synced lyrics view
 │   ├── Settings/   Settings and the Drive Mode guide
 │   └── Shared/     The Night Drive palette and shared view bits
 └── Resources/      Assets, privacy manifest, Secrets files
-DriveVerseWidgets/  Live Activity + Dynamic Island UI
+DriveVerseWidgets/  The CarPlay widget, the Live Activity and the Dynamic Island
 DriveVerseTests/    The test suite
 scripts/            App Store Connect by API, TestFlight notes, tests, project generation
 ```

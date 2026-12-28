@@ -91,6 +91,8 @@ gh variable delete MACOS_RUNNER --repo JulienMalige/lyrics
 
 | Item | Value |
 |---|---|
+| App record | "Dash Lyrics" (`6853109451`), SKU `Lyrics`, made by hand on 2026-12-28 |
+| TestFlight | internal group "Internal" (`34081300-…`), every build; first build: 1.0 (3) |
 | Bundle ids | `com.julienmalige.lyrics` (`FH6YP2Q8X6`) and `com.julienmalige.lyrics.widgets` (`JTHKQXB4BG`), registered by API on 2026-12-28 with the App Groups capability |
 | App Group | `group.com.julienmalige.lyrics`, on both App IDs since 2026-12-28 (what the app shares with its widget) |
 | Profiles | "Lyrics iOS App Store 2" and "Lyrics Widgets iOS App Store 2" (the number goes up at each renewal), until 2027-09-14, on the team's distribution certificate |

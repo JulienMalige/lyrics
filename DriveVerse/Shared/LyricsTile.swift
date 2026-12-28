@@ -52,7 +52,7 @@ struct LyricsTile: View {
             Image(systemName: symbol)
                 .font(.system(size: 18, weight: .bold))
                 .frame(maxWidth: .infinity, minHeight: 36, maxHeight: 36)
-                .background(.primary.opacity(0.14), in: Capsule())
+                .background(Color.primary.opacity(0.14), in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

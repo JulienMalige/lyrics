@@ -197,6 +197,12 @@ final class AppModel: ObservableObject {
     // MARK: Actions
 
 #if os(iOS)
+    /// For Settings: when the widget was last given an update, and when it
+    /// last drew one.
+    var widgetTimes: (sent: Date?, drawn: Date?) {
+        (widget.lastSent, SnapshotStore().lastDrawn())
+    }
+
     /// The dashboard widget's buttons (PlaybackIntents). WidgetKit reloads the
     /// widget as soon as the intent returns, so this returns once the new state
     /// is written for it: with the next song's lyrics if they come within two

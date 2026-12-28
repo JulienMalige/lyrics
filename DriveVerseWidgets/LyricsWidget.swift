@@ -34,7 +34,10 @@ struct LyricsProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<LyricsEntry>) -> Void) {
-        let moments = LyricsTimeline.moments(for: SnapshotStore().load(), from: Date())
+        let store = SnapshotStore()
+        let now = Date()
+        let moments = LyricsTimeline.moments(for: store.load(), from: now)
+        store.noteDrawn(at: now)
         // The app asks for the next timeline itself, when there is news.
         completion(Timeline(entries: moments.map(LyricsEntry.init(moment:)), policy: .never))
     }

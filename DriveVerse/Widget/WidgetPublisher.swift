@@ -18,6 +18,8 @@ final class WidgetPublisher {
     private let send: (LyricsSnapshot) -> Void
     private var latest: LyricsSnapshot?
     private var held: Task<Void, Never>?
+    /// When a reload was last asked for (Settings shows it).
+    private(set) var lastSent: Date?
 
     init(grace: TimeInterval = WidgetPublisher.lyricsGrace, send: @escaping (LyricsSnapshot) -> Void) {
         self.grace = grace
@@ -40,7 +42,7 @@ final class WidgetPublisher {
         latest = snapshot
         held?.cancel()
         held = nil
-        guard lyricsLoading else { return send(snapshot) }
+        guard lyricsLoading else { return deliver(snapshot) }
         held = Task { [grace, weak self] in
             try? await Task.sleep(for: .seconds(grace))
             guard !Task.isCancelled else { return }
@@ -53,6 +55,11 @@ final class WidgetPublisher {
         guard held != nil, let latest else { return }
         held?.cancel()
         held = nil
-        send(latest)
+        deliver(latest)
+    }
+
+    private func deliver(_ snapshot: LyricsSnapshot) {
+        lastSent = Date()
+        send(snapshot)
     }
 }

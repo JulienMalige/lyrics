@@ -2,6 +2,19 @@
 
 The top section is the next TestFlight build's "What to Test" note (`node scripts/testflight.mjs <build>`).
 
+## 1.0, the CarPlay widget
+
+A small widget with the line being sung, the next one, and play, pause and next buttons for Apple Music.
+
+1. Add it for your car: iPhone Settings › General › CarPlay › your car › Widgets, then Lyrics.
+2. In the car, turn on Drive Mode and play a song. The widgets are on the page left of the CarPlay Dashboard: swipe
+   right to get there.
+3. Tap pause, play and next with the iPhone locked: do they work?
+4. Let two or three songs go by: does the widget follow each new song?
+5. If it falls behind, open the app › Settings › CarPlay widget and send a screenshot of the two times.
+
+It also works on the iPhone's Home Screen, to try it before the drive.
+
 ## 1.0, the first build
 
 DriveVerse as it is (its name and icon too), to check that it works on your iPhone and in your car before anything
@@ -15,5 +28,4 @@ changes.
 4. Lock the iPhone: the lyrics should follow the song on the Lock Screen.
 5. In the car: the same lyrics should show on the CarPlay Dashboard.
 
-Spotify is not set up: its row in the app says so. The dashboard widget with the play, pause and next buttons comes in a
-later build.
+Spotify is not set up: its row in the app says so.

@@ -37,7 +37,7 @@ Oh, and if you listen to Hindi, Punjabi, Russian, Japanese, or anything else tha
 - **Reads your current song** from Apple Music (via the local MediaPlayer framework) or Spotify (via the Spotify Web API).
 - **Fetches synced (LRC) lyrics** from LRCLIB and keeps them lined up with the music as it plays.
 - **Shows the current + next line** as a Live Activity — the same tile appears on your **CarPlay** screen, **lock screen**, and **Dynamic Island** on iOS 26.
-- **A CarPlay dashboard widget** (small, also for the Home Screen and StandBy): the current and next line, with play, pause and next buttons for Apple Music.
+- **A CarPlay dashboard widget** (small, also for the Home Screen and StandBy): the current line as large as it fits, the next one when there is room, and play, pause and next buttons for Apple Music.
 - **Romanizes non-English lyrics** into Latin letters on the device (Hindi, Cyrillic, Japanese, Korean, and more).
 - **Keeps working while you drive** through a "Drive Mode" that stops iOS from freezing the app in your pocket.
 - **A full-screen scrolling lyrics view** in the app itself, for passengers or when you're parked.

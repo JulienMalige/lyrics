@@ -4,7 +4,8 @@ The top section is the next TestFlight build's "What to Test" note (`node script
 
 ## 1.0, the CarPlay widget
 
-A small widget with the line being sung, the next one, and play, pause and next buttons for Apple Music.
+A small widget with the line being sung, as large as it fits, and play, pause and next buttons for Apple Music. The next
+line shows under it when there is room. The Live Activity on the CarPlay Dashboard has the same larger text.
 
 1. Add it for your car: iPhone Settings › General › CarPlay › your car › Widgets, then Lyrics.
 2. In the car, turn on Drive Mode and play a song. The widgets are on the page left of the CarPlay Dashboard: swipe

@@ -13,7 +13,7 @@ enum MusicSource: String, Codable, Equatable, CaseIterable {
     }
 }
 
-struct NowPlayingState: Equatable {
+struct NowPlayingState: Codable, Equatable {
     let title: String
     let artist: String
     let album: String?
@@ -25,6 +25,14 @@ struct NowPlayingState: Equatable {
     let capturedAt: Date
 
     func with(isPlaying: Bool) -> NowPlayingState {
+        NowPlayingState(
+            title: title, artist: artist, album: album,
+            durationMs: durationMs, positionMs: positionMs,
+            isPlaying: isPlaying, source: source, capturedAt: capturedAt
+        )
+    }
+
+    func with(capturedAt: Date) -> NowPlayingState {
         NowPlayingState(
             title: title, artist: artist, album: album,
             durationMs: durationMs, positionMs: positionMs,

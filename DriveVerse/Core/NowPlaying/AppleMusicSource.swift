@@ -122,10 +122,34 @@ final class AppleMusicSource: NowPlayingSource {
         emit()
     }
 
+    /// Plays, pauses or skips in the Music app, then waits (two seconds at
+    /// most) for the player to say it happened, so that whoever asked reads the
+    /// new state and not the old one.
+    @MainActor
+    func perform(_ command: PlaybackCommand) async {
+        guard timer != nil else { return } // not authorized: nothing to command
+        let before = readPlayer()
+        switch command {
+        case .play: player.play()
+        case .pause: player.pause()
+        case .next: player.skipToNextItem()
+        }
+        for _ in 0..<20 {
+            try? await Task.sleep(for: .milliseconds(100))
+            let now = readPlayer()
+            let changed = now?.title != before?.title || now?.isPlaying != before?.isPlaying
+                || (command == .next && (now?.positionSec ?? 0) < (before?.positionSec ?? 0))
+            if changed { break }
+            if command == .play, now?.isPlaying == true { break }   // it was playing already
+            if command == .pause, now?.isPlaying != true { break }
+        }
+        emit()
+    }
+
     private var lastSnapshot: AppleMusicSnapshot??
 
-    private func emit() {
-        let snapshot = player.nowPlayingItem.map { item in
+    private func readPlayer() -> AppleMusicSnapshot? {
+        player.nowPlayingItem.map { item in
             AppleMusicSnapshot(
                 title: item.title,
                 artist: item.artist,
@@ -135,6 +159,10 @@ final class AppleMusicSource: NowPlayingSource {
                 isPlaying: player.playbackState == .playing
             )
         }
+    }
+
+    private func emit() {
+        let snapshot = readPlayer()
         // While playing the position advances every tick, so this always
         // sends; while paused or idle it collapses the 1 s tick to real
         // changes only, keeping the UI and sync pipeline quiet.

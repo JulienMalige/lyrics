@@ -1,0 +1,67 @@
+name: Checks
+
+# For branches (main goes through ios.yml): the core tests, and beside them a simulator that compiles the app with its
+# widget and draws the CarPlay tiles at Apple's sizes (DriveVerseTests/TilePictures.swift), kept as an artifact. No
+# secrets here.
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core tests
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./scripts/test.sh
+
+  tiles:
+    name: Compile and draw the tiles
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Generate the Xcode project
+        run: |
+          cp DriveVerse/Resources/Secrets.example.plist DriveVerse/Resources/Secrets.plist
+          command -v xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen generate
+
+      - name: Draw them on a simulator
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available -j \
+            | jq -r '.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPhone")) | .udid' \
+            | head -1)
+          echo "simulator $UDID"
+          (xcrun simctl boot "$UDID" 2>/dev/null; xcrun simctl bootstatus "$UDID" -b > /dev/null) &
+          TEST_RUNNER_PICTURES_DIR="$RUNNER_TEMP/tiles" xcodebuild test \
+            -project DriveVerse.xcodeproj \
+            -scheme DriveVerse \
+            -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            -only-testing:DriveVerseTests/TilePictures \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee "$RUNNER_TEMP/tiles.log" | grep -E "error:|warning:|Test run|Test case|✘|\*\* TEST" || true
+          grep -q "TEST SUCCEEDED" "$RUNNER_TEMP/tiles.log"
+          ls "$RUNNER_TEMP/tiles"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tiles
+          path: |
+            ${{ runner.temp }}/tiles
+            ${{ runner.temp }}/tiles.log
+          if-no-files-found: ignore

@@ -35,8 +35,7 @@ jobs:
       - name: Generate the Xcode project
         run: |
           cp DriveVerse/Resources/Secrets.example.plist DriveVerse/Resources/Secrets.plist
-          command -v xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
-          xcodegen generate
+          ./scripts/generate.sh
 
       - name: Draw them on a simulator
         run: |

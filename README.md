@@ -82,6 +82,13 @@ gh workflow run ios.yml --repo JulienMalige/lyrics -f upload=false    # test, si
 
 It runs the core tests (`scripts/test.sh`), generates the project with XcodeGen, archives, signs and uploads. The build number is the run number. A commit message with `[test only]` tests and compiles without uploading. Then, from a machine with the App Store Connect key, `node scripts/testflight.mjs <build>` waits for Apple to process the build and gives it the top section of `CHANGELOG.md` as its "What to Test" note.
 
+GitHub is sometimes short of Apple-silicon Macs and drops a job after 15 minutes in the queue ("not acquired by Runner"). Its Intel Macs have the same Xcode; this moves the builds there, and deleting the variable moves them back:
+
+```sh
+gh variable set MACOS_RUNNER --repo JulienMalige/lyrics --body macos-26-intel
+gh variable delete MACOS_RUNNER --repo JulienMalige/lyrics
+```
+
 | Item | Value |
 |---|---|
 | Bundle ids | `com.julienmalige.lyrics` (`FH6YP2Q8X6`) and `com.julienmalige.lyrics.widgets` (`JTHKQXB4BG`), registered by API on 2026-12-28 with the App Groups capability |
